@@ -20,7 +20,7 @@ The issue title and description, and any other documents in the **change folder*
 
 A **journey** is one entry point, one goal, one continuous user experience.
 
-If the seed spans multiple journeys: propose a breakdown with a one-line title per piece, in the domain terms of `CONTEXT.md`. **Choice** which journey this issue keeps. Wait. This run briefs only that journey. Hold the others for the end of the run, as issues for me to file in Linear.
+If the seed spans multiple journeys: propose a breakdown with a title per piece that meets the title rule in `AGENTS.md` › **Linear issues**. **Choice** which journey this issue keeps. Wait. This run briefs only that journey. Hold the others for the end of the run, as issues for me to file in Linear.
 
 ## Design
 

@@ -36,11 +36,7 @@ Wait.
 
 ## Name audit
 
-The audited part is the `gitBranchName` after its `<team>-<number>-` prefix (`placement-api-catalogue`). It passes when it:
-
-- is 2–5 words that name what the change touches
-- has no `add-` / `update-` / `fix-` / `new-` / `remove-` prefix
-- uses the domain terms in `CONTEXT.md`, not a synonym the glossary avoids
+The audited part is the `gitBranchName` after its `<team>-<number>-` prefix (`placement-api-catalogue`). It passes when it meets the title rule in `AGENTS.md` › **Linear issues**. If `AGENTS.md` has no such section → PREP PAUSED: run `/flow-install` to merge it in.
 
 A name already in use is not renamed: if `.flow/changes/<change-name>/` exists, or a local or `origin` branch named `<change-name>` exists, note any audit failure for the Report and Name audit is done.
 

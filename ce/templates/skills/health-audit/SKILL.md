@@ -139,7 +139,7 @@ Each `warn` or `fail` **finding** becomes a draft issue. Before drafting, search
 
 Each draft has:
 
-- **Title**: what needs to change, phrased as an outcome (`Upgrade Node 20 base image to Node 22 LTS`). It is not the symptom (`Node is old`).
+- **Title**: the thing that needs to change, per the title rule in `AGENTS.md` › **Linear issues** (`Node 22 LTS Base Image`). The upgrade and the symptom (`Node is old`) go in the description.
 - **Description**: the evidence, why it matters, the suggested action and a link to the report file. Put the commands and raw output in a collapsible `Agent notes` section.
 - **Priority**: `fail` → High (Urgent for a security advisory with a known exploit in a production dependency). `warn` → Medium or Low.
 
