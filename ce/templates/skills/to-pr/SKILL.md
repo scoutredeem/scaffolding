@@ -1,6 +1,7 @@
 ---
 name: to-pr
-description: Ship the current branch — commit check, push or publish, open a PR if none exists.
+description: Ship the current branch — commit check, push or publish, open a PR if none exists, request a hinted reviewer.
+argument-hint: "[reviewer hint]"
 disable-model-invocation: true
 ---
 
@@ -17,7 +18,25 @@ Read `git branch --show-current` and `git status --porcelain`.
 
 **Done when:** the user has decided about every uncommitted change, and the commits to ship are final.
 
-## 2. Push or publish
+## 2. Resolve the reviewer
+
+`$ARGUMENTS` is a **reviewer hint**: a login, a name or part of one, or an email. Commas separate several hints; resolve each on its own. No hint → skip to step 3. A hint shaped `org/team` is a team: keep it verbatim.
+
+Build the candidate pool — people who can review this repo:
+
+- `gh api graphql -F owner='{owner}' -F name='{repo}' -f query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name){assignableUsers(first:100){nodes{login name}}}}'` → login and name for each.
+- `git log --format='%an <%ae>' | sort | uniq -c | sort -rn` → names and emails of authors. An `<id>+<login>@users.noreply.github.com` email ties a name to a login.
+- Drop your own login (`gh api user --jq .login`); GitHub refuses a self-review.
+
+A hint matches a candidate when, ignoring case, it equals or starts a login, an email, a full name, or any word of a name (`sam`, `peckham`, `sam p`):
+
+- **Confident** — exactly one candidate matches → that login is the reviewer.
+- **Ambiguous** — several match → ask which, listing each as `login (name)`. Wait.
+- **Unresolved** — none match → note it for the report and carry on.
+
+**Done when:** every hint is a login, a team, or noted as unresolved.
+
+## 3. Push or publish
 
 `git fetch origin`, then check for an upstream with `git rev-parse --abbrev-ref @{u}`.
 
@@ -29,13 +48,15 @@ Read `git branch --show-current` and `git status --porcelain`.
 
 **Done when:** `@{u}` and `HEAD` point at the same commit.
 
-## 3. Open the PR
+## 4. Open the PR
 
 `gh pr view --json url,state,baseRefName`:
 
 - Open PR → nothing to create; note its URL. If its title breaks the title convention below, fix it with `gh pr edit --title`.
 - Merged or closed PR → stop and ask; new commits on a finished branch usually mean a new branch or a reopen, and that's the user's call.
 - No PR → create one with `gh pr create --title <title> --body <body>`. Always pass `--title` explicitly; never let `gh` fill it from a commit message. Base is the default branch. Write the title and body from the commits in `<base>..HEAD` — the title names the change, the body says what changed and why. Fill the repo's PR template if one exists (`.github/pull_request_template.md` or `.github/PULL_REQUEST_TEMPLATE/`).
+
+Then request the reviewers from step 2 with `gh pr edit <url> --add-reviewer <login>,<org/team>` — the same call for a new PR or an open one, and a no-op for anyone already requested.
 
 ### PR title convention
 
@@ -74,10 +95,11 @@ If the repo has its own semantic-PR workflow under `.github/workflows/` with a d
 
 Check the title against `^(revert|fix|feat|increment|ops|qa|refactor|steer)(\([^)]+\))?!?: \S.*$` before running `gh pr create`.
 
-**Done when:** an open PR exists for the branch, its title passes the convention, and you have its URL.
+**Done when:** an open PR exists for the branch, its title passes the convention, you have its URL, and every reviewer from step 2 is listed in `gh pr view --json reviewRequests`.
 
 ## Report
 
 - **Commits:** what was committed in step 1, if anything, and any changes left in the tree.
 - **Push:** published, pushed (old → new SHA), or already level.
 - **PR:** the URL and title, whether it was created this run or already existed, and whether the title was fixed.
+- **Reviewers:** each one requested as `login (name)`, beside the hint it came from; each unresolved hint.
